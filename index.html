@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FlagQuest — Learn the World's Flags</title>
   <meta name="description" content="FlagQuest: An interactive app to explore and quiz yourself on every country flag in the world. Two modes: Explore and Quiz." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
@@ -470,13 +471,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--bg-card);
     }
 
     .flag-img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center;
       transition: transform var(--transition);
     }
 
@@ -782,34 +783,29 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       position: relative;
     }
 
     .quiz-flag-img-wrap {
       width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 300px;
+      aspect-ratio: 3 / 2;
       overflow: hidden;
-      background: var(--bg-card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .quiz-flag-img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center;
     }
 
     .quiz-question-label {
-      padding: 16px 20px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      border-top: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
       text-align: center;
+      padding: 10px 0 14px;
     }
 
     .quiz-choices {
@@ -1131,6 +1127,57 @@
       .quiz-setup { padding: 28px 20px; }
       .results-title { font-size: 1.6rem; }
     }
+
+    /* =============================================
+       FLOATING HOME BUTTON (FAB)
+    ============================================= */
+    #fab-home {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background var(--transition),
+                  border-color var(--transition),
+                  opacity 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #fab-home.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #fab-home:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+    }
+
+    #fab-home:active {
+      transform: translateX(-50%) scale(0.96);
+    }
+
+    #fab-home .fab-icon {
+      font-size: 1rem;
+      line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -1285,8 +1332,9 @@
           <div class="quiz-flag-img-wrap">
             <img class="quiz-flag-img" id="quiz-flag-img" src="" alt="Country flag — which country is this?" />
           </div>
-          <p class="quiz-question-label">Which country does this flag belong to?</p>
         </div>
+
+        <p class="quiz-question-label">Which country does this flag belong to?</p>
 
         <div class="quiz-choices" id="quiz-choices" role="group" aria-label="Answer choices"></div>
       </div>
@@ -1347,6 +1395,12 @@
     FlagQuest &mdash; Flags via <a href="https://flagcdn.com" style="color:var(--accent);text-decoration:none">flagcdn.com</a>
     &nbsp;·&nbsp; 195 countries · UN-recognized
   </footer>
+
+  <!-- Floating home button -->
+  <button id="fab-home" aria-label="Go to home screen">
+    <span class="fab-icon">&#127968;</span>
+    <span>Home</span>
+  </button>
 
   <script>
   /* ================================================================
@@ -1635,13 +1689,16 @@
 
     const modeBadge = $('mode-badge');
     const homeBtn   = $('btn-header-home');
+    const fab       = $('fab-home');
 
     if (name === 'home') {
       modeBadge.classList.add('hidden');
       homeBtn.classList.add('hidden');
+      fab.classList.remove('visible');
     } else {
       modeBadge.classList.remove('hidden');
       homeBtn.classList.remove('hidden');
+      fab.classList.add('visible');
       if (name === 'explore') {
         $('mode-badge-icon').textContent = '🗺️';
         $('mode-badge-text').textContent = 'Explore';
@@ -2003,6 +2060,7 @@
   $('btn-play-again').addEventListener('click', startQuiz);
   $('btn-quiz-change').addEventListener('click', resetToSetup);
   $('btn-results-home').addEventListener('click', () => { resetToSetup(); showScreen('home'); });
+  $('fab-home').addEventListener('click', () => showScreen('home'));
 
   /* ================================================================
      INIT
