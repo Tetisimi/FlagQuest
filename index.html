@@ -1,1 +1,2057 @@
-﻿
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlagQuest — Learn the World's Flags</title>
+  <meta name="description" content="FlagQuest: An interactive app to explore and quiz yourself on every country flag in the world. Two modes: Explore and Quiz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =============================================
+       CSS CUSTOM PROPERTIES & RESET
+    ============================================= */
+    :root {
+      --bg-primary: #080e1f;
+      --bg-secondary: #0d1530;
+      --bg-card: #111d3a;
+      --bg-card-hover: #162040;
+      --bg-glass: rgba(17, 29, 58, 0.85);
+      --accent: #4f7fff;
+      --accent-glow: rgba(79, 127, 255, 0.35);
+      --accent-2: #7c3aed;
+      --gold: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text-primary: #e8edf8;
+      --text-secondary: #8394b4;
+      --text-muted: #4a5a7a;
+      --border: rgba(79, 127, 255, 0.18);
+      --border-hover: rgba(79, 127, 255, 0.45);
+      --shadow-sm: 0 2px 12px rgba(0,0,0,0.35);
+      --shadow-md: 0 8px 32px rgba(0,0,0,0.5);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-main: 'Inter', system-ui, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --header-h: 68px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(79,127,255,0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 90% 80%, rgba(124,58,237,0.08) 0%, transparent 55%);
+    }
+
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; font-family: var(--font-main); }
+    input, select { font-family: var(--font-main); }
+
+    /* =============================================
+       SCROLLBAR
+    ============================================= */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* =============================================
+       HEADER / NAV
+    ============================================= */
+    #app-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+      transition: border-color var(--transition);
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--text-primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mode-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(79,127,255,0.12);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      transition: opacity var(--transition);
+    }
+
+    .mode-badge.hidden { opacity: 0; pointer-events: none; }
+
+    .btn-home {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .btn-home:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(79,127,255,0.08);
+    }
+
+    .btn-home.hidden { opacity: 0; pointer-events: none; }
+
+    /* =============================================
+       MAIN CONTENT WRAPPER
+    ============================================= */
+    #app-main {
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    /* =============================================
+       SCREENS (page-like views)
+    ============================================= */
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.4s var(--transition) both;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =============================================
+       HOME SCREEN
+    ============================================= */
+    #screen-home {
+      display: none;
+      min-height: calc(100vh - var(--header-h));
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    #screen-home.active { display: flex; }
+
+    .home-hero {
+      max-width: 660px;
+      margin: 0 auto 60px;
+    }
+
+    .home-globe {
+      font-size: 5rem;
+      line-height: 1;
+      margin-bottom: 24px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    .home-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #e8edf8 0%, #7eaaff 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .home-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .home-stats {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      margin: 32px 0;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .home-modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .mode-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 36px 28px;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .mode-card.explore-card::before {
+      background: radial-gradient(circle at 80% 20%, rgba(79,127,255,0.15) 0%, transparent 65%);
+    }
+
+    .mode-card.quiz-card::before {
+      background: radial-gradient(circle at 80% 20%, rgba(124,58,237,0.2) 0%, transparent 65%);
+    }
+
+    .mode-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .mode-card:hover::before { opacity: 1; }
+
+    .mode-icon {
+      font-size: 2.6rem;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .mode-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .mode-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      position: relative;
+    }
+
+    .mode-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      position: relative;
+      transition: gap var(--transition);
+    }
+
+    .mode-card:hover .mode-arrow { gap: 10px; }
+
+    .quiz-card .mode-arrow { color: #a78bfa; }
+
+    /* =============================================
+       EXPLORE SCREEN
+    ============================================= */
+    #screen-explore {
+      padding: 32px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .explore-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: all var(--transition);
+      outline: none;
+    }
+
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      background: var(--bg-card-hover);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 9px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .explore-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+      white-space: nowrap;
+      align-self: center;
+    }
+
+    /* =============================================
+       FLAG GRID
+    ============================================= */
+    .flag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .flag-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    }
+
+    /* =============================================
+       FLAG CARD (Explore)
+    ============================================= */
+    .flag-card {
+      perspective: 900px;
+      cursor: pointer;
+      height: 200px;
+    }
+
+    .flag-card-inner {
+      position: relative;
+      width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: var(--radius-md);
+    }
+
+    .flag-card.flipped .flag-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flag-face, .flag-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .flag-face {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .flag-card:hover .flag-face {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .flag-img-wrap {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .flag-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition);
+    }
+
+    .flag-card:hover .flag-img { transform: scale(1.05); }
+
+    .flag-info {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .flag-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .flag-code {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .flag-back {
+      background: linear-gradient(135deg, var(--bg-card-hover) 0%, #1a2655 100%);
+      border: 1px solid var(--border-hover);
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .flag-back-emoji {
+      font-size: 2.8rem;
+    }
+
+    .flag-back-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .flag-back-code {
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(79,127,255,0.12);
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .flag-back-continent {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* =============================================
+       LOAD MORE BUTTON
+    ============================================= */
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 36px;
+    }
+
+    .btn-load-more {
+      padding: 13px 36px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .btn-load-more:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(79,127,255,0.08);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-load-more:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* No results */
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .no-results-icon { font-size: 3rem; margin-bottom: 12px; }
+    .no-results-text { font-size: 1.05rem; }
+
+    /* =============================================
+       QUIZ SCREEN
+    ============================================= */
+    #screen-quiz {
+      padding: 32px 20px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Quiz setup */
+    .quiz-setup {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px 32px;
+      text-align: center;
+    }
+
+    .quiz-setup-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .quiz-setup-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+    }
+
+    .quiz-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 480px) {
+      .quiz-options-grid { grid-template-columns: 1fr; }
+    }
+
+    .quiz-option-card {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+    }
+
+    .quiz-option-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .quiz-option-card.selected {
+      border-color: var(--accent);
+      background: rgba(79,127,255,0.1);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .quiz-option-card.selected.quiz-hard {
+      border-color: #a78bfa;
+      background: rgba(124,58,237,0.1);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.3);
+    }
+
+    .qopt-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .qopt-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .qopt-desc { font-size: 0.82rem; color: var(--text-secondary); }
+
+    .quiz-length-wrap {
+      margin-bottom: 24px;
+    }
+
+    .quiz-length-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .quiz-length-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .len-btn {
+      padding: 9px 22px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .len-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .len-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .btn-start-quiz {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      border: none;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-start-quiz:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(79,127,255,0.45);
+    }
+
+    .btn-start-quiz:active { transform: translateY(0); }
+
+    /* =============================================
+       QUIZ GAME AREA
+    ============================================= */
+    .quiz-game { display: none; }
+    .quiz-game.active { display: block; }
+    .quiz-setup-wrap { display: block; }
+    .quiz-setup-wrap.hidden { display: none; }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .quiz-progress-wrap {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .quiz-progress-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .quiz-progress-bar {
+      height: 6px;
+      background: var(--bg-card);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+      border-radius: 99px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .quiz-score-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 0.88rem;
+    }
+
+    .score-num {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .score-correct { color: var(--green); }
+    .score-sep { color: var(--text-muted); }
+    .score-total { color: var(--text-secondary); }
+
+    .quiz-flag-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .quiz-flag-img-wrap {
+      width: 100%;
+      height: 240px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 480px) {
+      .quiz-flag-img-wrap { height: 180px; }
+    }
+
+    .quiz-flag-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .quiz-question-label {
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .quiz-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .quiz-choices { grid-template-columns: 1fr; }
+    }
+
+    .choice-btn {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-align: left;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .choice-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--transition);
+      background: linear-gradient(90deg, rgba(79,127,255,0.08) 0%, transparent 100%);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateX(4px);
+    }
+
+    .choice-btn:hover:not(:disabled)::before { opacity: 1; }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-btn.correct {
+      border-color: var(--green);
+      background: rgba(34,197,94,0.12);
+      color: var(--green);
+      animation: correctPulse 0.4s ease;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--red);
+      background: rgba(239,68,68,0.12);
+      color: var(--red);
+      animation: wrongShake 0.4s ease;
+    }
+
+    @keyframes correctPulse {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wrongShake {
+      0%  { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+      100%{ transform: translateX(0); }
+    }
+
+    .choice-letter {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .choice-btn.correct .choice-letter {
+      background: rgba(34,197,94,0.25);
+    }
+
+    .choice-btn.wrong .choice-letter {
+      background: rgba(239,68,68,0.25);
+    }
+
+    .choice-check {
+      margin-left: auto;
+      font-size: 1.1rem;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .choice-btn.correct .choice-check,
+    .choice-btn.wrong .choice-check { opacity: 1; }
+
+    /* =============================================
+       RESULTS SCREEN
+    ============================================= */
+    .quiz-results {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .quiz-results.active { display: block; }
+
+    .results-trophy {
+      font-size: 5rem;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .results-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .results-subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+
+    .results-score-ring {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 32px;
+      position: relative;
+    }
+
+    .results-score-ring svg {
+      width: 100%; height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--bg-card);
+      stroke-width: 12;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke: url(#ringGradient);
+      transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+    }
+
+    .results-score-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .results-pct {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .results-fraction {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .results-stats-row {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .rstat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      min-width: 110px;
+    }
+
+    .rstat-num {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .rstat-num.green { color: var(--green); }
+    .rstat-num.red   { color: var(--red); }
+    .rstat-num.gold  { color: var(--gold); }
+
+    .rstat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-top: 4px;
+    }
+
+    .results-message {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      border: none;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(79,127,255,0.45);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    .app-footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+
+    /* =============================================
+       UTILITY
+    ============================================= */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    .visually-hidden { display: none !important; }
+
+    /* =============================================
+       LOADING SKELETON
+    ============================================= */
+    .skeleton {
+      background: linear-gradient(90deg,
+        var(--bg-card) 25%,
+        var(--bg-card-hover) 50%,
+        var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: var(--radius-sm);
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* =============================================
+       RESPONSIVE ADJUSTMENTS
+    ============================================= */
+    @media (max-width: 600px) {
+      #app-header { padding: 0 16px; }
+      .logo-text { display: none; }
+      .quiz-setup { padding: 28px 20px; }
+      .results-title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header id="app-header">
+    <div class="header-logo" id="logo-home-btn" role="button" tabindex="0" aria-label="Go to home screen">
+      <div class="logo-icon">🌍</div>
+      <span class="logo-text">FlagQuest</span>
+    </div>
+    <nav class="header-nav">
+      <div class="mode-badge hidden" id="mode-badge">
+        <span id="mode-badge-icon">🗺️</span>
+        <span id="mode-badge-text">Explore</span>
+      </div>
+      <button class="btn-home hidden" id="btn-header-home" aria-label="Return to home screen">
+        ← Home
+      </button>
+    </nav>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main id="app-main">
+
+    <!-- HOME SCREEN -->
+    <section id="screen-home" class="screen active" aria-label="Home screen">
+      <div class="home-hero">
+        <div class="home-globe">🌐</div>
+        <h1 class="home-title">Explore Every Flag<br />on Earth</h1>
+        <p class="home-subtitle">
+          Discover and learn all 195 UN-recognized country flags. Browse the world's colours or test your knowledge with an interactive quiz.
+        </p>
+        <div class="home-stats">
+          <div class="stat-item">
+            <span class="stat-number" id="stat-countries">195</span>
+            <span class="stat-label">Countries</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">5</span>
+            <span class="stat-label">Continents</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">2</span>
+            <span class="stat-label">Game Modes</span>
+          </div>
+        </div>
+      </div>
+      <div class="home-modes">
+        <div class="mode-card explore-card" id="btn-explore" role="button" tabindex="0" aria-label="Start Explore mode">
+          <div class="mode-icon">🗺️</div>
+          <h2 class="mode-title">Explore</h2>
+          <p class="mode-desc">Browse all country flags in a searchable, filterable gallery. Click any card to reveal its details.</p>
+          <span class="mode-arrow">Start exploring →</span>
+        </div>
+        <div class="mode-card quiz-card" id="btn-quiz" role="button" tabindex="0" aria-label="Start Quiz mode">
+          <div class="mode-icon">🧠</div>
+          <h2 class="mode-title">Quiz</h2>
+          <p class="mode-desc">Test yourself! Identify flags from 4 choices. Track your score, choose difficulty, and beat your best.</p>
+          <span class="mode-arrow" style="color:#a78bfa">Take the quiz →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPLORE SCREEN -->
+    <section id="screen-explore" class="screen" aria-label="Explore mode">
+      <div class="explore-controls">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            class="search-input"
+            id="explore-search"
+            placeholder="Search countries..."
+            aria-label="Search countries"
+            autocomplete="off"
+          />
+        </div>
+        <div class="filter-group" id="continent-filters" role="group" aria-label="Filter by continent">
+          <button class="filter-btn active" data-continent="all">🌍 All</button>
+          <button class="filter-btn" data-continent="Africa">Africa</button>
+          <button class="filter-btn" data-continent="Asia">Asia</button>
+          <button class="filter-btn" data-continent="Europe">Europe</button>
+          <button class="filter-btn" data-continent="Americas">Americas</button>
+          <button class="filter-btn" data-continent="Oceania">Oceania</button>
+        </div>
+        <span class="explore-count" id="explore-count"></span>
+      </div>
+
+      <div class="flag-grid" id="flag-grid" aria-label="Country flags grid"></div>
+
+      <div class="load-more-wrap" id="load-more-wrap">
+        <button class="btn-load-more" id="btn-load-more">Load more flags</button>
+      </div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="screen-quiz" class="screen" aria-label="Quiz mode">
+
+      <!-- Setup -->
+      <div class="quiz-setup-wrap" id="quiz-setup-wrap">
+        <div class="quiz-setup">
+          <h2 class="quiz-setup-title">🧠 Quiz Mode</h2>
+          <p class="quiz-setup-desc">Choose your difficulty and number of questions, then start!</p>
+
+          <div class="quiz-options-grid">
+            <div class="quiz-option-card selected" id="opt-easy" role="button" tabindex="0" aria-pressed="true" data-diff="easy">
+              <div class="qopt-icon">😊</div>
+              <div class="qopt-title">Easy</div>
+              <div class="qopt-desc">Well-known countries — perfect for beginners</div>
+            </div>
+            <div class="quiz-option-card quiz-hard" id="opt-hard" role="button" tabindex="0" aria-pressed="false" data-diff="hard">
+              <div class="qopt-icon">🔥</div>
+              <div class="qopt-title">Hard</div>
+              <div class="qopt-desc">All 195 countries — for true flag masters</div>
+            </div>
+          </div>
+
+          <div class="quiz-length-wrap">
+            <p class="quiz-length-label">Number of questions</p>
+            <div class="quiz-length-btns" role="group" aria-label="Quiz length">
+              <button class="len-btn" data-len="10">10</button>
+              <button class="len-btn active" data-len="15">15</button>
+              <button class="len-btn" data-len="20">20</button>
+              <button class="len-btn" data-len="30">30</button>
+            </div>
+          </div>
+
+          <button class="btn-start-quiz" id="btn-start-quiz">
+            <span>Start Quiz</span> <span>🚀</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Game area -->
+      <div class="quiz-game" id="quiz-game" aria-live="polite">
+        <div class="quiz-header">
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-label" id="quiz-progress-label">Question 1 of 15</div>
+            <div class="quiz-progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="quiz-score-badge">
+            <span>Score</span>
+            <span class="score-num score-correct" id="score-correct">0</span>
+            <span class="score-sep">/</span>
+            <span class="score-num score-total" id="score-total">0</span>
+          </div>
+        </div>
+
+        <div class="quiz-flag-card">
+          <div class="quiz-flag-img-wrap">
+            <img class="quiz-flag-img" id="quiz-flag-img" src="" alt="Country flag — which country is this?" />
+          </div>
+          <p class="quiz-question-label">Which country does this flag belong to?</p>
+        </div>
+
+        <div class="quiz-choices" id="quiz-choices" role="group" aria-label="Answer choices"></div>
+      </div>
+
+      <!-- Results -->
+      <div class="quiz-results" id="quiz-results" aria-label="Quiz results">
+        <div class="results-trophy" id="results-trophy">🏆</div>
+        <h2 class="results-title" id="results-title">Quiz Complete!</h2>
+        <p class="results-subtitle" id="results-subtitle">Here's how you did</p>
+
+        <div class="results-score-ring">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#4f7fff"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="80" cy="80" r="68"/>
+            <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="68"
+              stroke-dasharray="427.256" stroke-dashoffset="427.256"/>
+          </svg>
+          <div class="results-score-text">
+            <div class="results-pct" id="results-pct">0%</div>
+            <div class="results-fraction" id="results-fraction">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="results-stats-row">
+          <div class="rstat">
+            <div class="rstat-num green" id="rstat-correct">0</div>
+            <div class="rstat-label">Correct</div>
+          </div>
+          <div class="rstat">
+            <div class="rstat-num red" id="rstat-wrong">0</div>
+            <div class="rstat-label">Wrong</div>
+          </div>
+          <div class="rstat">
+            <div class="rstat-num gold" id="rstat-accuracy">0%</div>
+            <div class="rstat-label">Accuracy</div>
+          </div>
+        </div>
+
+        <p class="results-message" id="results-message"></p>
+
+        <div class="results-actions">
+          <button class="btn-primary" id="btn-play-again">🔄 Play Again</button>
+          <button class="btn-secondary" id="btn-quiz-change">⚙️ Change Settings</button>
+          <button class="btn-secondary" id="btn-results-home">🏠 Home</button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    FlagQuest &mdash; Flags via <a href="https://flagcdn.com" style="color:var(--accent);text-decoration:none">flagcdn.com</a>
+    &nbsp;·&nbsp; 195 countries · UN-recognized
+  </footer>
+
+  <script>
+  /* ================================================================
+     COUNTRY DATA — All ~195 UN-recognized countries
+     { name, code (ISO 3166-1 alpha-2), continent }
+  ================================================================ */
+  const COUNTRIES = [
+    // Africa (54)
+    { name: "Algeria", code: "dz", continent: "Africa" },
+    { name: "Angola", code: "ao", continent: "Africa" },
+    { name: "Benin", code: "bj", continent: "Africa" },
+    { name: "Botswana", code: "bw", continent: "Africa" },
+    { name: "Burkina Faso", code: "bf", continent: "Africa" },
+    { name: "Burundi", code: "bi", continent: "Africa" },
+    { name: "Cabo Verde", code: "cv", continent: "Africa" },
+    { name: "Cameroon", code: "cm", continent: "Africa" },
+    { name: "Central African Republic", code: "cf", continent: "Africa" },
+    { name: "Chad", code: "td", continent: "Africa" },
+    { name: "Comoros", code: "km", continent: "Africa" },
+    { name: "Congo (Brazzaville)", code: "cg", continent: "Africa" },
+    { name: "Congo (DRC)", code: "cd", continent: "Africa" },
+    { name: "Djibouti", code: "dj", continent: "Africa" },
+    { name: "Egypt", code: "eg", continent: "Africa" },
+    { name: "Equatorial Guinea", code: "gq", continent: "Africa" },
+    { name: "Eritrea", code: "er", continent: "Africa" },
+    { name: "Eswatini", code: "sz", continent: "Africa" },
+    { name: "Ethiopia", code: "et", continent: "Africa" },
+    { name: "Gabon", code: "ga", continent: "Africa" },
+    { name: "Gambia", code: "gm", continent: "Africa" },
+    { name: "Ghana", code: "gh", continent: "Africa" },
+    { name: "Guinea", code: "gn", continent: "Africa" },
+    { name: "Guinea-Bissau", code: "gw", continent: "Africa" },
+    { name: "Ivory Coast", code: "ci", continent: "Africa" },
+    { name: "Kenya", code: "ke", continent: "Africa" },
+    { name: "Lesotho", code: "ls", continent: "Africa" },
+    { name: "Liberia", code: "lr", continent: "Africa" },
+    { name: "Libya", code: "ly", continent: "Africa" },
+    { name: "Madagascar", code: "mg", continent: "Africa" },
+    { name: "Malawi", code: "mw", continent: "Africa" },
+    { name: "Mali", code: "ml", continent: "Africa" },
+    { name: "Mauritania", code: "mr", continent: "Africa" },
+    { name: "Mauritius", code: "mu", continent: "Africa" },
+    { name: "Morocco", code: "ma", continent: "Africa" },
+    { name: "Mozambique", code: "mz", continent: "Africa" },
+    { name: "Namibia", code: "na", continent: "Africa" },
+    { name: "Niger", code: "ne", continent: "Africa" },
+    { name: "Nigeria", code: "ng", continent: "Africa" },
+    { name: "Rwanda", code: "rw", continent: "Africa" },
+    { name: "São Tomé and Príncipe", code: "st", continent: "Africa" },
+    { name: "Senegal", code: "sn", continent: "Africa" },
+    { name: "Seychelles", code: "sc", continent: "Africa" },
+    { name: "Sierra Leone", code: "sl", continent: "Africa" },
+    { name: "Somalia", code: "so", continent: "Africa" },
+    { name: "South Africa", code: "za", continent: "Africa" },
+    { name: "South Sudan", code: "ss", continent: "Africa" },
+    { name: "Sudan", code: "sd", continent: "Africa" },
+    { name: "Tanzania", code: "tz", continent: "Africa" },
+    { name: "Togo", code: "tg", continent: "Africa" },
+    { name: "Tunisia", code: "tn", continent: "Africa" },
+    { name: "Uganda", code: "ug", continent: "Africa" },
+    { name: "Zambia", code: "zm", continent: "Africa" },
+    { name: "Zimbabwe", code: "zw", continent: "Africa" },
+
+    // Asia (48)
+    { name: "Afghanistan", code: "af", continent: "Asia" },
+    { name: "Armenia", code: "am", continent: "Asia" },
+    { name: "Azerbaijan", code: "az", continent: "Asia" },
+    { name: "Bahrain", code: "bh", continent: "Asia" },
+    { name: "Bangladesh", code: "bd", continent: "Asia" },
+    { name: "Bhutan", code: "bt", continent: "Asia" },
+    { name: "Brunei", code: "bn", continent: "Asia" },
+    { name: "Cambodia", code: "kh", continent: "Asia" },
+    { name: "China", code: "cn", continent: "Asia" },
+    { name: "Cyprus", code: "cy", continent: "Asia" },
+    { name: "Georgia", code: "ge", continent: "Asia" },
+    { name: "India", code: "in", continent: "Asia" },
+    { name: "Indonesia", code: "id", continent: "Asia" },
+    { name: "Iran", code: "ir", continent: "Asia" },
+    { name: "Iraq", code: "iq", continent: "Asia" },
+    { name: "Israel", code: "il", continent: "Asia" },
+    { name: "Japan", code: "jp", continent: "Asia" },
+    { name: "Jordan", code: "jo", continent: "Asia" },
+    { name: "Kazakhstan", code: "kz", continent: "Asia" },
+    { name: "Kuwait", code: "kw", continent: "Asia" },
+    { name: "Kyrgyzstan", code: "kg", continent: "Asia" },
+    { name: "Laos", code: "la", continent: "Asia" },
+    { name: "Lebanon", code: "lb", continent: "Asia" },
+    { name: "Malaysia", code: "my", continent: "Asia" },
+    { name: "Maldives", code: "mv", continent: "Asia" },
+    { name: "Mongolia", code: "mn", continent: "Asia" },
+    { name: "Myanmar", code: "mm", continent: "Asia" },
+    { name: "Nepal", code: "np", continent: "Asia" },
+    { name: "North Korea", code: "kp", continent: "Asia" },
+    { name: "Oman", code: "om", continent: "Asia" },
+    { name: "Pakistan", code: "pk", continent: "Asia" },
+    { name: "Palestine", code: "ps", continent: "Asia" },
+    { name: "Philippines", code: "ph", continent: "Asia" },
+    { name: "Qatar", code: "qa", continent: "Asia" },
+    { name: "Saudi Arabia", code: "sa", continent: "Asia" },
+    { name: "Singapore", code: "sg", continent: "Asia" },
+    { name: "South Korea", code: "kr", continent: "Asia" },
+    { name: "Sri Lanka", code: "lk", continent: "Asia" },
+    { name: "Syria", code: "sy", continent: "Asia" },
+    { name: "Taiwan", code: "tw", continent: "Asia" },
+    { name: "Tajikistan", code: "tj", continent: "Asia" },
+    { name: "Thailand", code: "th", continent: "Asia" },
+    { name: "Timor-Leste", code: "tl", continent: "Asia" },
+    { name: "Turkey", code: "tr", continent: "Asia" },
+    { name: "Turkmenistan", code: "tm", continent: "Asia" },
+    { name: "United Arab Emirates", code: "ae", continent: "Asia" },
+    { name: "Uzbekistan", code: "uz", continent: "Asia" },
+    { name: "Vietnam", code: "vn", continent: "Asia" },
+    { name: "Yemen", code: "ye", continent: "Asia" },
+
+    // Europe (44)
+    { name: "Albania", code: "al", continent: "Europe" },
+    { name: "Andorra", code: "ad", continent: "Europe" },
+    { name: "Austria", code: "at", continent: "Europe" },
+    { name: "Belarus", code: "by", continent: "Europe" },
+    { name: "Belgium", code: "be", continent: "Europe" },
+    { name: "Bosnia and Herzegovina", code: "ba", continent: "Europe" },
+    { name: "Bulgaria", code: "bg", continent: "Europe" },
+    { name: "Croatia", code: "hr", continent: "Europe" },
+    { name: "Czech Republic", code: "cz", continent: "Europe" },
+    { name: "Denmark", code: "dk", continent: "Europe" },
+    { name: "Estonia", code: "ee", continent: "Europe" },
+    { name: "Finland", code: "fi", continent: "Europe" },
+    { name: "France", code: "fr", continent: "Europe" },
+    { name: "Germany", code: "de", continent: "Europe" },
+    { name: "Greece", code: "gr", continent: "Europe" },
+    { name: "Hungary", code: "hu", continent: "Europe" },
+    { name: "Iceland", code: "is", continent: "Europe" },
+    { name: "Ireland", code: "ie", continent: "Europe" },
+    { name: "Italy", code: "it", continent: "Europe" },
+    { name: "Kosovo", code: "xk", continent: "Europe" },
+    { name: "Latvia", code: "lv", continent: "Europe" },
+    { name: "Liechtenstein", code: "li", continent: "Europe" },
+    { name: "Lithuania", code: "lt", continent: "Europe" },
+    { name: "Luxembourg", code: "lu", continent: "Europe" },
+    { name: "Malta", code: "mt", continent: "Europe" },
+    { name: "Moldova", code: "md", continent: "Europe" },
+    { name: "Monaco", code: "mc", continent: "Europe" },
+    { name: "Montenegro", code: "me", continent: "Europe" },
+    { name: "Netherlands", code: "nl", continent: "Europe" },
+    { name: "North Macedonia", code: "mk", continent: "Europe" },
+    { name: "Norway", code: "no", continent: "Europe" },
+    { name: "Poland", code: "pl", continent: "Europe" },
+    { name: "Portugal", code: "pt", continent: "Europe" },
+    { name: "Romania", code: "ro", continent: "Europe" },
+    { name: "Russia", code: "ru", continent: "Europe" },
+    { name: "San Marino", code: "sm", continent: "Europe" },
+    { name: "Serbia", code: "rs", continent: "Europe" },
+    { name: "Slovakia", code: "sk", continent: "Europe" },
+    { name: "Slovenia", code: "si", continent: "Europe" },
+    { name: "Spain", code: "es", continent: "Europe" },
+    { name: "Sweden", code: "se", continent: "Europe" },
+    { name: "Switzerland", code: "ch", continent: "Europe" },
+    { name: "Ukraine", code: "ua", continent: "Europe" },
+    { name: "United Kingdom", code: "gb", continent: "Europe" },
+    { name: "Vatican City", code: "va", continent: "Europe" },
+
+    // Americas (35)
+    { name: "Antigua and Barbuda", code: "ag", continent: "Americas" },
+    { name: "Argentina", code: "ar", continent: "Americas" },
+    { name: "Bahamas", code: "bs", continent: "Americas" },
+    { name: "Barbados", code: "bb", continent: "Americas" },
+    { name: "Belize", code: "bz", continent: "Americas" },
+    { name: "Bolivia", code: "bo", continent: "Americas" },
+    { name: "Brazil", code: "br", continent: "Americas" },
+    { name: "Canada", code: "ca", continent: "Americas" },
+    { name: "Chile", code: "cl", continent: "Americas" },
+    { name: "Colombia", code: "co", continent: "Americas" },
+    { name: "Costa Rica", code: "cr", continent: "Americas" },
+    { name: "Cuba", code: "cu", continent: "Americas" },
+    { name: "Dominica", code: "dm", continent: "Americas" },
+    { name: "Dominican Republic", code: "do", continent: "Americas" },
+    { name: "Ecuador", code: "ec", continent: "Americas" },
+    { name: "El Salvador", code: "sv", continent: "Americas" },
+    { name: "Grenada", code: "gd", continent: "Americas" },
+    { name: "Guatemala", code: "gt", continent: "Americas" },
+    { name: "Guyana", code: "gy", continent: "Americas" },
+    { name: "Haiti", code: "ht", continent: "Americas" },
+    { name: "Honduras", code: "hn", continent: "Americas" },
+    { name: "Jamaica", code: "jm", continent: "Americas" },
+    { name: "Mexico", code: "mx", continent: "Americas" },
+    { name: "Nicaragua", code: "ni", continent: "Americas" },
+    { name: "Panama", code: "pa", continent: "Americas" },
+    { name: "Paraguay", code: "py", continent: "Americas" },
+    { name: "Peru", code: "pe", continent: "Americas" },
+    { name: "Saint Kitts and Nevis", code: "kn", continent: "Americas" },
+    { name: "Saint Lucia", code: "lc", continent: "Americas" },
+    { name: "Saint Vincent and the Grenadines", code: "vc", continent: "Americas" },
+    { name: "Suriname", code: "sr", continent: "Americas" },
+    { name: "Trinidad and Tobago", code: "tt", continent: "Americas" },
+    { name: "United States", code: "us", continent: "Americas" },
+    { name: "Uruguay", code: "uy", continent: "Americas" },
+    { name: "Venezuela", code: "ve", continent: "Americas" },
+
+    // Oceania (14)
+    { name: "Australia", code: "au", continent: "Oceania" },
+    { name: "Fiji", code: "fj", continent: "Oceania" },
+    { name: "Kiribati", code: "ki", continent: "Oceania" },
+    { name: "Marshall Islands", code: "mh", continent: "Oceania" },
+    { name: "Micronesia", code: "fm", continent: "Oceania" },
+    { name: "Nauru", code: "nr", continent: "Oceania" },
+    { name: "New Zealand", code: "nz", continent: "Oceania" },
+    { name: "Palau", code: "pw", continent: "Oceania" },
+    { name: "Papua New Guinea", code: "pg", continent: "Oceania" },
+    { name: "Samoa", code: "ws", continent: "Oceania" },
+    { name: "Solomon Islands", code: "sb", continent: "Oceania" },
+    { name: "Tonga", code: "to", continent: "Oceania" },
+    { name: "Tuvalu", code: "tv", continent: "Oceania" },
+    { name: "Vanuatu", code: "vu", continent: "Oceania" },
+  ];
+
+  // Easy mode: well-known countries
+  const EASY_CODES = new Set([
+    "us","gb","fr","de","it","es","pt","ru","cn","jp","kr","in","br","ca","au",
+    "mx","ar","za","eg","ng","ke","gh","ma","tr","sa","ae","th","vn","id","pk",
+    "ua","pl","nl","se","no","dk","fi","gr","ch","be","at","nz","sg","my","ph",
+    "co","cl","pe","ve","cu","ir","iq","sy","ly","tn","dz","et","tz","sn","ci",
+    "cm","ao","zm","zw","mz","rw","ug","sd","so","bw","na","ga","cd","kp","af",
+    "bd","np","lk","kz","uz","tm","az","am","ge","by","ro","bg","hr","rs","sk",
+    "si","hu","cz","ie","is","lu","mc","ad","li","mt","cy"
+  ]);
+
+  /* ================================================================
+     APP STATE
+  ================================================================ */
+  const state = {
+    currentScreen: 'home',
+    explore: {
+      search: '',
+      continent: 'all',
+      page: 1,
+      perPage: 24,
+      filtered: [],
+    },
+    quiz: {
+      difficulty: 'easy',
+      length: 15,
+      pool: [],
+      questions: [],
+      current: 0,
+      correct: 0,
+      answered: false,
+    }
+  };
+
+  /* ================================================================
+     UTILITY FUNCTIONS
+  ================================================================ */
+  function flagUrl(code) {
+    return `https://flagcdn.com/w320/${code}.png`;
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getRandExcluding(arr, exclude, n) {
+    const pool = arr.filter(c => c.code !== exclude);
+    return shuffle(pool).slice(0, n);
+  }
+
+  /* ================================================================
+     DOM HELPERS
+  ================================================================ */
+  const $ = id => document.getElementById(id);
+  const screens = {
+    home: $('screen-home'),
+    explore: $('screen-explore'),
+    quiz: $('screen-quiz'),
+  };
+
+  function showScreen(name) {
+    Object.entries(screens).forEach(([k, el]) => {
+      el.classList.toggle('active', k === name);
+    });
+    state.currentScreen = name;
+
+    const modeBadge = $('mode-badge');
+    const homeBtn   = $('btn-header-home');
+
+    if (name === 'home') {
+      modeBadge.classList.add('hidden');
+      homeBtn.classList.add('hidden');
+    } else {
+      modeBadge.classList.remove('hidden');
+      homeBtn.classList.remove('hidden');
+      if (name === 'explore') {
+        $('mode-badge-icon').textContent = '🗺️';
+        $('mode-badge-text').textContent = 'Explore';
+      } else {
+        $('mode-badge-icon').textContent = '🧠';
+        $('mode-badge-text').textContent = 'Quiz';
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ================================================================
+     EXPLORE MODE
+  ================================================================ */
+  function getFilteredCountries() {
+    const { search, continent } = state.explore;
+    const q = search.trim().toLowerCase();
+    return COUNTRIES.filter(c => {
+      const matchSearch = !q || c.name.toLowerCase().includes(q) || c.code.includes(q);
+      const matchContinent = continent === 'all' || c.continent === continent;
+      return matchSearch && matchContinent;
+    });
+  }
+
+  function renderExplore() {
+    const { page, perPage } = state.explore;
+    const filtered = getFilteredCountries();
+    state.explore.filtered = filtered;
+    const total = filtered.length;
+    const toShow = filtered.slice(0, page * perPage);
+
+    $('explore-count').textContent = `${total} countr${total === 1 ? 'y' : 'ies'}`;
+
+    const grid = $('flag-grid');
+    grid.innerHTML = '';
+
+    if (total === 0) {
+      grid.innerHTML = `
+        <div class="no-results">
+          <div class="no-results-icon">🔍</div>
+          <p class="no-results-text">No countries match your search.</p>
+        </div>`;
+    } else {
+      toShow.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'flag-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `${c.name} — click to flip`);
+        card.dataset.code = c.code;
+
+        card.innerHTML = `
+          <div class="flag-card-inner">
+            <div class="flag-face">
+              <div class="flag-img-wrap">
+                <img class="flag-img" src="${flagUrl(c.code)}" alt="${c.name} flag" loading="lazy" />
+              </div>
+              <div class="flag-info">
+                <div class="flag-name">${c.name}</div>
+                <div class="flag-code">${c.code.toUpperCase()}</div>
+              </div>
+            </div>
+            <div class="flag-back">
+              <div class="flag-back-emoji">${getFlagEmoji(c.code)}</div>
+              <div class="flag-back-name">${c.name}</div>
+              <div class="flag-back-code">${c.code.toUpperCase()}</div>
+              <div class="flag-back-continent">${c.continent}</div>
+            </div>
+          </div>`;
+
+        card.addEventListener('click', () => toggleFlip(card));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFlip(card); }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Load more button
+    const loadMoreWrap = $('load-more-wrap');
+    const canLoadMore = page * perPage < total;
+    loadMoreWrap.style.display = canLoadMore ? 'flex' : 'none';
+  }
+
+  function toggleFlip(card) {
+    // If another card is flipped, unflip it first
+    const prev = document.querySelector('.flag-card.flipped');
+    if (prev && prev !== card) prev.classList.remove('flipped');
+    card.classList.toggle('flipped');
+  }
+
+  function getFlagEmoji(code) {
+    // Convert ISO code to emoji flag (works in most modern browsers)
+    return code.toUpperCase().split('').map(c =>
+      String.fromCodePoint(c.charCodeAt(0) + 127397)
+    ).join('');
+  }
+
+  function initExplore() {
+    state.explore.page = 1;
+    state.explore.search = '';
+    state.explore.continent = 'all';
+
+    $('explore-search').value = '';
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.continent === 'all');
+    });
+
+    renderExplore();
+  }
+
+  /* ================================================================
+     QUIZ MODE
+  ================================================================ */
+  function buildQuizQuestions() {
+    const { difficulty, length } = state.quiz;
+    let pool = difficulty === 'easy'
+      ? COUNTRIES.filter(c => EASY_CODES.has(c.code))
+      : [...COUNTRIES];
+
+    const shuffled = shuffle(pool);
+    const questions = shuffled.slice(0, Math.min(length, shuffled.length)).map(correct => {
+      const wrongs = getRandExcluding(COUNTRIES, correct.code, 3);
+      const choices = shuffle([correct, ...wrongs]);
+      return { correct, choices };
+    });
+
+    state.quiz.questions = questions;
+    state.quiz.current = 0;
+    state.quiz.correct = 0;
+    state.quiz.answered = false;
+  }
+
+  function renderQuizQuestion() {
+    const { questions, current } = state.quiz;
+    const total = questions.length;
+    const q = questions[current];
+    const letters = ['A', 'B', 'C', 'D'];
+
+    // Progress
+    const pct = (current / total) * 100;
+    $('quiz-progress-fill').style.width = pct + '%';
+    $('quiz-progress-label').textContent = `Question ${current + 1} of ${total}`;
+
+    // Score
+    $('score-correct').textContent = state.quiz.correct;
+    $('score-total').textContent = current;
+
+    // Flag
+    const img = $('quiz-flag-img');
+    img.style.opacity = '0';
+    img.src = flagUrl(q.correct.code);
+    img.onload = () => {
+      img.style.transition = 'opacity 0.3s ease';
+      img.style.opacity = '1';
+    };
+    img.onerror = () => { img.style.opacity = '1'; };
+    img.alt = `Flag — which country is this?`;
+
+    // Choices
+    const choicesEl = $('quiz-choices');
+    choicesEl.innerHTML = '';
+    state.quiz.answered = false;
+
+    q.choices.forEach((c, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.id = `choice-${i}`;
+      btn.setAttribute('aria-label', `Choice ${letters[i]}: ${c.name}`);
+      btn.innerHTML = `
+        <span class="choice-letter">${letters[i]}</span>
+        <span class="choice-text">${c.name}</span>
+        <span class="choice-check" aria-hidden="true"></span>`;
+      btn.addEventListener('click', () => handleAnswer(btn, c, q.correct));
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(btn, chosen, correct) {
+    if (state.quiz.answered) return;
+    state.quiz.answered = true;
+
+    const isCorrect = chosen.code === correct.code;
+    if (isCorrect) state.quiz.correct++;
+
+    // Disable all buttons and highlight
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      b.disabled = true;
+      const text = b.querySelector('.choice-text').textContent;
+      const checkSpan = b.querySelector('.choice-check');
+      // Find the country this button represents
+      const q = state.quiz.questions[state.quiz.current];
+      const btnCountry = q.choices.find(c => c.name === text);
+      if (btnCountry && btnCountry.code === correct.code) {
+        b.classList.add('correct');
+        checkSpan.textContent = '✓';
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('wrong');
+        checkSpan.textContent = '✗';
+      }
+    });
+
+    // Update score display immediately
+    $('score-correct').textContent = state.quiz.correct;
+    $('score-total').textContent = state.quiz.current + 1;
+
+    // Auto-advance
+    setTimeout(() => {
+      state.quiz.current++;
+      if (state.quiz.current >= state.quiz.questions.length) {
+        showResults();
+      } else {
+        renderQuizQuestion();
+      }
+    }, 1500);
+  }
+
+  function showResults() {
+    $('quiz-game').classList.remove('active');
+    const results = $('quiz-results');
+    results.classList.add('active');
+
+    const correct = state.quiz.correct;
+    const total = state.quiz.questions.length;
+    const pct = Math.round((correct / total) * 100);
+
+    // Trophy & message
+    let trophy, title, msg;
+    if (pct === 100) {
+      trophy = '🏆'; title = 'Perfect Score!';
+      msg = 'Incredible! You got every single flag right. You are a true flag master! 🌟';
+    } else if (pct >= 80) {
+      trophy = '🥇'; title = 'Excellent!';
+      msg = `Outstanding performance! ${pct}% accuracy shows serious flag knowledge.`;
+    } else if (pct >= 60) {
+      trophy = '🥈'; title = 'Well Done!';
+      msg = `Solid effort! A score of ${pct}% means you know your flags well. Keep it up!`;
+    } else if (pct >= 40) {
+      trophy = '🥉'; title = 'Good Effort!';
+      msg = `You scored ${pct}%. With a bit more practice, you'll be a flag expert in no time!`;
+    } else {
+      trophy = '📚'; title = 'Keep Learning!';
+      msg = `${pct}% this time. Explore Mode is a great way to study — then come back and beat your score!`;
+    }
+
+    $('results-trophy').textContent = trophy;
+    $('results-title').textContent = title;
+    $('results-subtitle').textContent = `You got ${correct} out of ${total} questions correct`;
+    $('results-message').textContent = msg;
+    $('results-pct').textContent = pct + '%';
+    $('results-fraction').textContent = `${correct} / ${total}`;
+    $('rstat-correct').textContent = correct;
+    $('rstat-wrong').textContent = total - correct;
+    $('rstat-accuracy').textContent = pct + '%';
+
+    // Animate ring
+    const circumference = 427.256;
+    const offset = circumference - (pct / 100) * circumference;
+    const ring = $('ring-fill');
+    ring.style.strokeDashoffset = circumference;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        ring.style.strokeDashoffset = offset;
+      });
+    });
+  }
+
+  function startQuiz() {
+    buildQuizQuestions();
+    $('quiz-setup-wrap').classList.add('hidden');
+    const game = $('quiz-game');
+    game.classList.add('active');
+    $('quiz-results').classList.remove('active');
+    renderQuizQuestion();
+  }
+
+  function resetToSetup() {
+    $('quiz-setup-wrap').classList.remove('hidden');
+    $('quiz-game').classList.remove('active');
+    $('quiz-results').classList.remove('active');
+  }
+
+  /* ================================================================
+     EVENT LISTENERS
+  ================================================================ */
+
+  // Home navigation
+  $('btn-explore').addEventListener('click', () => { initExplore(); showScreen('explore'); });
+  $('btn-quiz').addEventListener('click', () => { resetToSetup(); showScreen('quiz'); });
+  $('logo-home-btn').addEventListener('click', () => showScreen('home'));
+  $('logo-home-btn').addEventListener('keydown', e => {
+    if (e.key === 'Enter') showScreen('home');
+  });
+  $('btn-header-home').addEventListener('click', () => showScreen('home'));
+
+  // Keyboard for mode cards
+  ['btn-explore', 'btn-quiz'].forEach(id => {
+    $(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(id).click(); }
+    });
+  });
+
+  // Explore search
+  $('explore-search').addEventListener('input', e => {
+    state.explore.search = e.target.value;
+    state.explore.page = 1;
+    renderExplore();
+  });
+
+  // Continent filters
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.explore.continent = btn.dataset.continent;
+      state.explore.page = 1;
+      renderExplore();
+    });
+  });
+
+  // Load more
+  $('btn-load-more').addEventListener('click', () => {
+    state.explore.page++;
+    renderExplore();
+    // Smooth scroll to new content area bottom
+  });
+
+  // Quiz difficulty selector
+  document.querySelectorAll('[data-diff]').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('[data-diff]').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
+      card.classList.add('selected');
+      card.setAttribute('aria-pressed', 'true');
+      state.quiz.difficulty = card.dataset.diff;
+    });
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+    });
+  });
+
+  // Quiz length selector
+  document.querySelectorAll('.len-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.len-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.quiz.length = parseInt(btn.dataset.len);
+    });
+  });
+
+  // Start quiz
+  $('btn-start-quiz').addEventListener('click', startQuiz);
+
+  // Results actions
+  $('btn-play-again').addEventListener('click', startQuiz);
+  $('btn-quiz-change').addEventListener('click', resetToSetup);
+  $('btn-results-home').addEventListener('click', () => { resetToSetup(); showScreen('home'); });
+
+  /* ================================================================
+     INIT
+  ================================================================ */
+  // Update stat count dynamically
+  $('stat-countries').textContent = COUNTRIES.length;
+
+  // Show home on load
+  showScreen('home');
+
+  </script>
+</body>
+</html>
