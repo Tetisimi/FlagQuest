@@ -49,26 +49,26 @@ button { cursor: pointer; font-family: var(--font-main); }
 input, select { font-family: var(--font-main); }
 
 /* =============================================
-   SCROLLBAR
+   SCROLLBAR (Hidden Globally)
 ============================================= */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg-primary); }
-::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-
-/* Hide scrollbars when .scrollbar-hidden class is applied */
+html,
+body,
 .scrollbar-hidden,
 .scrollbar-hidden * {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none !important;  /* IE and Edge */
+  scrollbar-width: none !important;     /* Firefox */
 }
 
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
 .scrollbar-hidden::-webkit-scrollbar,
-.scrollbar-hidden *::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari, Opera */
-  width: 0;
-  height: 0;
+.scrollbar-hidden *::-webkit-scrollbar,
+::-webkit-scrollbar {
+  display: none !important;             /* Chrome, Safari, Opera */
+  width: 0 !important;
+  height: 0 !important;
 }
+
 
 
 /* =============================================
