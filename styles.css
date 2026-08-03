@@ -56,6 +56,21 @@ input, select { font-family: var(--font-main); }
 ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
+/* Hide scrollbars when .scrollbar-hidden class is applied */
+.scrollbar-hidden,
+.scrollbar-hidden * {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hidden::-webkit-scrollbar,
+.scrollbar-hidden *::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+  width: 0;
+  height: 0;
+}
+
+
 /* =============================================
    HEADER / NAV
 ============================================= */
